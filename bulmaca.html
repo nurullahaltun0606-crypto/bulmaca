@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Klasik Çengel Bulmaca (60 Soru)</title>
+<style>
+:root{--sz:64px;--bg:#f5f6f8;--bd:#334155;--cb:#eef2f6;--aw:#e0f2fe;--ac:#fde047;--sw:#dcfce7;--pr:#0f172a;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#0f172a}
+body{display:flex;flex-direction:column}
+header{background:var(--pr);color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0}
+.brand{font-weight:800;font-size:15px}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+select,button{border:none;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+select{background:#fff;color:#0f172a}
+.bl{background:#f1f5f9;color:var(--pr)}.bs{background:#059669;color:#fff}
+.tm{background:rgba(255,255,255,.15);padding:5px 9px;border-radius:6px;font-family:monospace;font-size:13px;font-weight:700}
+.bar{background:#fffbeb;border-top:2px solid #fcd34d;border-bottom:2px solid #fcd34d;padding:7px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;flex-shrink:0}
+.ct{font-size:14px;font-weight:700;color:#1e293b;line-height:1.25}
+.cm{background:var(--pr);color:#fff;padding:3px 9px;border-radius:10px;font-size:11px;white-space:nowrap;font-weight:700}
+#wrap{flex:1 1 auto;min-height:180px;overflow:auto;padding:16px;background:#e2e8f0}
+#grid{display:grid;background:var(--bd);border:2px solid var(--bd);width:max-content;margin:0 auto;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.c{width:var(--sz);height:var(--sz);min-width:var(--sz);min-height:var(--sz);max-width:var(--sz);max-height:var(--sz);border:1px solid #94a3b8;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.c.block{background:#334155}
+.c.clue{background:var(--cb);padding:3px;cursor:pointer;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.c.clue.act{background:#fef08a;outline:2px solid var(--red);z-index:2}
+.qtxt{font-size:calc(var(--sz)*0.175);line-height:1.1;font-weight:700;color:#1e293b;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word}
+.arr{position:absolute;font-size:calc(var(--sz)*0.22);font-weight:900;color:var(--red);line-height:1;pointer-events:none}
+.ar{right:2px;top:50%;transform:translateY(-50%)}.ad{bottom:1px;left:50%;transform:translateX(-50%)}
+.c.ltr{background:#fff;cursor:pointer;font-size:calc(var(--sz)*0.52);font-weight:800;color:#0f172a}
+.c.ltr.iw{background:var(--aw)}.c.ltr.cur{background:var(--ac);outline:2px solid #d97706;z-index:3}.c.ltr.ok{background:var(--sw);color:#14532d}
+#kb{background:#cbd5e1;padding:5px 4px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.kr{display:flex;justify-content:center;gap:3px}
+.k{background:#fff;color:#0f172a;border-radius:5px;padding:7px 0;flex:1;max-width:36px;font-size:13px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.2);text-align:center}
+.k:active{background:#94a3b8}.k.w{max-width:58px;background:#94a3b8}
+#win{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);align-items:center;justify-content:center;z-index:99;padding:16px}
+.mc{background:#fff;padding:22px;border-radius:14px;text-align:center;max-width:320px;width:100%}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🧩 ÇENGEL BULMACA <span id="lvl">#1</span></div>
+  <div class="ctrls">
+    <select id="diff"><option value="kolay">Kolay</option><option value="orta" selected>Orta</option><option value="zor">Zor</option></select>
+    <button class="bl" onclick="zm(-8)">🔍-</button>
+    <button class="bl" onclick="zm(0)">100%</button>
+    <button class="bl" onclick="zm(8)">🔍+</button>
+    <button class="bl" onclick="hL()">Harf</button>
+    <button class="bl" onclick="hW()">Kelime</button>
+    <div class="tm" id="tm">00:00</div>
+    <button class="bs" onclick="nxt()">Sonraki ➔</button>
+  </div>
+</header>
+<div class="bar"><div class="ct" id="tct">Çözmek için bulmacadaki bir soruya dokunun.</div><div class="cm" id="tcm">0 / 60</div></div>
+<div id="wrap"><div id="grid"></div></div>
+<div class="bar"><div class="ct" id="bct">Çözmek için bulmacadaki bir soruya dokunun.</div><div class="cm" id="bcm">Hazır</div></div>
+<div id="kb"></div>
+<div id="win"><div class="mc"><h2 style="color:#0f172a;margin-bottom:8px">🎉 Tebrikler!</h2><p id="wst" style="margin-bottom:14px"></p><button class="bs" style="font-size:15px;padding:9px 18px" onclick="nxt()">Sonraki Rastgele Bölüm ➔</button></div></div>
+<script>
+const RAW={
+kolay:"ANKARA:Türkiye'nin başkenti|İSTANBUL:İki kıtayı birleştiren şehir|ATATÜRK:Cumhuriyetimizin kurucusu|KIZILIRMAK:En uzun nehrimiz|VAN:En büyük gölümüz|AĞRI:En yüksek dağımız|MARMARA:İç denizimiz|EGE:Batımızdaki deniz|AKDENİZ:Güneyimizdeki deniz|KARADENİZ:Kuzeyimizdeki deniz|SAKARYA:Kurtuluş Savaşı dönüm noktası savaşı|TBMM:1920'de açılan meclisimiz|LOZAN:1923 barış antlaşması|CUMHURİYET:29 Ekim 1923 yönetim biçimi|ASYA:En büyük kıta|AVRUPA:Trakya'nın bulunduğu kıta|AFRİKA:Sahra Çölü'nün kıtası|NİL:Mısır'a hayat veren nehir|EVEREST:Dünyanın en yüksek zirvesi|GÜNEŞ:Isı ve ışık kaynağımız yıldız|DÜNYA:Yaşadığımız gezegen|MARS:Kızıl gezegen|JÜPİTER:En büyük gezegen|SATÜRN:Halkalı gezegen|İZMİR:Ege'nin incisi ilimiz|ANTALYA:Turizmin başkenti ilimiz|BURSA:Osmanlı ilk başkentlerinden|KONYA:Mevlana şehri|TRABZON:Sümela Manastırı ili|EDİRNE:Selimiye Camii ili|ÇANAKKALE:1915 geçilemeyen boğaz|SAMSUN:19 Mayıs 1919 şehri|ERZURUM:Palandöken ile ünlü il|SİVAS:4 Eylül 1919 kongre şehri|AMASYA:Elması ve genelgesi ünlü il|HATAY:1939'da katılan ilimiz|KIBRIS:Akdeniz'deki yavru vatan|BAKÜ:Azerbaycan başkenti|ROMA:İtalya başkenti|PARİS:Fransa başkenti|LONDRA:İngiltere başkenti|BERLİN:Almanya başkenti|TOKYO:Japonya başkenti|KAHİRE:Mısır başkenti|MOSKOVA:Rusya başkenti|PEKİN:Çin başkenti|ATİNA:Yunanistan başkenti|MADRİD:İspanya başkenti|ALTIN:Simgesi Au olan maden|GÜMÜŞ:Simgesi Ag olan metal|DEMİR:Simgesi Fe olan metal|BAKIR:İletken kırmızımsı metal|SU:H2O formüllü sıvı|OKSİJEN:Solunum gazı|KARBON:Elmasın yapı taşı|HİDROJEN:Evrende en bol element|KİTAP:Okumak için basılan eser|KALEM:Yazı yazma aracı|DEFTER:Not tutulan yapraklar|HARİTA:Yeryüzü kuşbakışı çizimi|PUSULA:Yön bulma aracı|SAAT:Zaman ölçen alet|TAKVİM:Gün ve ayları gösteren çizelge|BAYRAK:Bağımsızlık sembolü|İSTİKLAL:Milli marşımız|MEHMET:Akif Ersoy'un ilk adı|FATİH:İstanbul'u fetheden padişah|KANUNİ:En uzun tahtta kalan padişah|YAVUZ:Mısır seferini yapan padişah|OSMAN:Osmanlı'nın kurucusu|ORHAN:Bursa'yı fetheden padişah|MİMAR:Sinan'ın unvanı|YUNUS:Emre ile taninan ozan|NASRETTİN:Fıkralarıyla ünlü Hoca|KARAGÖZ:Hacivat'ın gölge arkadaşı|KELOĞLAN:Masal kahramanımız|LALE:Bir devre adını veren çiçek|GÜL:Isparta ile özdeş çiçek|ZEYTİN:Barış simgesi ağaç|İNCİR:Aydın ile ünlü meyve|FINDIK:Karadeniz tarım ürünü|ÇAY:Rize ile özdeş içecek|KAYISI:Malatya meyvesi|ÜZÜM:Kurutularak tüketilen meyve|PAMUK:Beyaz altın bitkisi|BUĞDAY:Ekmeğin hammaddesi|ASLAN:Ormanlar kralı|KARTAL:Yırtıcı büyük kuş|BALİNA:En büyük deniz memelisi|PENGUEN:Güney Kutbu kuşu|ZÜRAFA:En uzun boyunlu hayvan|FİL:Hortumlu dev memeli|DEVE:Çöl gemisi|AT:Türk tarihinde binek hayvanı|KÖPEK:Sadık dost hayvan|KEDİ:Evcil pati dostu|ARI:Bal yapan böcek|İPEK:Böceğinden elde edilen kumaş|YÜN:Koyundan elde edilen lif|OKUL:Eğitim yuvası|MÜZE:Tarihi eser sergilenen yer|TİYATRO:Sahnede canlı sanat|SİNEMA:Yedinci sanat|MÜZİK:Seslerin ritmik sanatı|RESİM:Boya ve çizgi sanatı|HEYKEL:Taş yontma sanatı|ŞİİR:Dizelerle duygu anlatımı|ROMAN:Uzun kurgusal eser|MASAL:Olağanüstü halk hikayesi|FUTBOL:11'er kişilik spor|BASKETBOL:Potalı salon sporu|VOLEYBOL:Fileli takım sporu|GÜREŞ:Ata sporumuz|OKÇULUK:Yay ve ok ata sporu|YÜZME:Suda yapılan spor|SATRANÇ:64 karelik zeka oyunu|TAVLA:İki zarlı oyun|OLİMPİYAT:4 yılda bir dünya oyunları|MADALYA:Derece ödülü|EKVATOR:Dünyayı bölen hayali çizgi",
+const BANK={};
+for(const k in RAW)BANK[k]=RAW[k].split("|").map(s=>{const a=s.split(":");return{w:a[0],q:a[1]}});
+let lvl=1,sz=64,tmr=null,sec=0,pz=null,aw=null,ci=0;
+function shf(a){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+function gen(d){
+  let p=shf(BANK[d]);
+  const o=d==='kolay'?[...BANK.orta,...BANK.zor]:d==='orta'?[...BANK.kolay,...BANK.zor]:[...BANK.orta,...BANK.kolay];
+  p=[...p,...shf(o)];
+  const sn=new Set(),cp=[];
+  for(const it of p){const w=it.w.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g,'');if(w.length>=2&&w.length<=13&&!sn.has(w)){sn.add(w);cp.push({w,q:it.q})}}
+  const R=22,C=22,g=Array.from({length:R},()=>Array.from({length:C},()=>({t:'block'}))),ws=[];
+  function ok(w,r,c,dir){
+    const cr=dir==='H'?r:r-1,cc=dir==='H'?c-1:c;
+    if(cr<0||cc<0||cr>=R||cc>=C)return -1;
+    const cl=g[cr][cc];
+    if(cl.t==='ltr'||(cl.t==='clue'&&(cl.cs.length>=2||cl.cs.some(x=>x.dir===dir))))return -1;
+    let ix=0;
+    for(let i=0;i<w.length;i++){
+      const nr=dir==='H'?r:r+i,nc=dir==='H'?c+i:c;
+      if(nr<0||nc<0||nr>=R||nc>=C)return -1;
+      const ce=g[nr][nc];
+      if(ce.t==='clue')return -1;
+      if(ce.t==='ltr'){if(ce.ch!==w[i]||ce.ds.includes(dir))return -1;ix++}
+      else{
+        if(dir==='H'){if((nr>0&&g[nr-1][nc].t==='ltr')||(nr<R-1&&g[nr+1][nc].t==='ltr'))return -1}
+        else{if((nc>0&&g[nr][nc-1].t==='ltr')||(nc<C-1&&g[nr][nc+1].t==='ltr'))return -1}
+      }
+    }
+    const er=dir==='H'?r:r+w.length,ec=dir==='H'?c+w.length:c;
+    if(er<R&&ec<C&&g[er][ec].t==='ltr')return -1;
+    return ix;
+  }
+  function put(it,r,c,dir){
+    const id=ws.length,cr=dir==='H'?r:r-1,cc=dir==='H'?c-1:c;
+    if(g[cr][cc].t==='block')g[cr][cc]={t:'clue',cs:[]};
+    g[cr][cc].cs.push({id,dir,q:it.q});
+    const cs=[];
+    for(let i=0;i<it.w.length;i++){
+      const nr=dir==='H'?r:r+i,nc=dir==='H'?c+i:c;
+      if(g[nr][nc].t==='block')g[nr][nc]={t:'ltr',ch:it.w[i],ds:[dir],ws:[id]};
+      else{g[nr][nc].ds.push(dir);g[nr][nc].ws.push(id)}
+      cs.push({r:nr,c:nc});
+    }
+    ws.push({id,w:it.w,q:it.q,dir,cp:{r:cr,c:cc},cs,ul:Array(it.w.length).fill(''),ok:false});
+  }
+  put(cp.shift(),3,3,'H');
+  let at=0;
+  while(ws.length<60&&cp.length>0&&at<2200){
+    at++;const cd=cp.shift();let bp=null,bs=-1;
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const dir of['H','V']){const s=ok(cd.w,r,c,dir);if(s>bs){bs=s;bp={r,c,dir}}}
+    if(bp&&(bs>0||ws.length%3===0))put(cd,bp.r,bp.c,bp.dir);else cp.push(cd);
+  }
+  let mR=R,xR=0,mC=C,xC=0;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c].t!=='block'){if(r<mR)mR=r;if(r>xR)xR=r;if(c<mC)mC=c;if(c>xC)xC=c}
+  const tg=[];for(let r=mR;r<=xR;r++)tg.push(g[r].slice(mC,xC+1));
+  ws.forEach(w=>{w.cp.r-=mR;w.cp.c-=mC;w.cs.forEach(x=>{x.r-=mR;x.c-=mC})});
+  return{rows:tg.length,cols:tg[0].length,g:tg,ws};
+}
+function rnd(){
+  const wr=document.getElementById('wrap'),st=wr.scrollTop,sl=wr.scrollLeft,ge=document.getElementById('grid');
+  ge.style.gridTemplateColumns=`repeat(${pz.cols},var(--sz))`;ge.innerHTML='';
+  const a=aw!==null?pz.ws[aw]:null;
+  for(let r=0;r<pz.rows;r++)for(let c=0;c<pz.cols;c++){
+    const d=pz.g[r][c],v=document.createElement('div');v.className=`c ${d.t}`;
+    if(d.t==='clue'){
+      if(a&&a.cp.r===r&&a.cp.c===c)v.classList.add('act');
+      const s=document.createElement('div');s.className='qtxt';s.textContent=d.cs.map(x=>x.q).join(' / ');v.appendChild(s);
+      d.cs.forEach(x=>{const ar=document.createElement('span');ar.className=`arr ${x.dir==='H'?'ar':'ad'}`;ar.textContent=x.dir==='H'?'➔':'⬇';v.appendChild(ar)});
+      v.onclick=e=>{e.preventDefault();if(d.cs.length>1&&a&&d.cs.some(x=>x.id===a.id))sel(d.cs.find(x=>x.id!==a.id).id,0);else sel(d.cs[0].id,0)};
+    }else if(d.t==='ltr'){
+      let ch='';
+      if(a&&d.ws.includes(a.id)){
+        const ix=a.cs.findIndex(p=>p.r===r&&p.c===c);
+        if(ix!==-1){ch=a.ul[ix]||'';v.classList.add('iw');if(a.ok)v.classList.add('ok');if(ix===ci)v.classList.add('cur')}
+      }
+      v.textContent=ch;
+      v.onclick=e=>{
+        e.preventDefault();
+        if(a&&d.ws.includes(a.id)){
+          const ix=a.cs.findIndex(p=>p.r===r&&p.c===c);
+          if(ix===ci&&d.ws.length>1){const oi=d.ws.find(id=>id!==a.id),ow=pz.ws[oi];sel(oi,ow.cs.findIndex(p=>p.r===r&&p.c===c))}
+          else{ci=ix;ban();rnd()}
+        }else{const ti=d.ws[0],tw=pz.ws[ti];sel(ti,tw.cs.findIndex(p=>p.r===r&&p.c===c))}
+      };
+    }
+    ge.appendChild(v);
+  }
+  wr.scrollTop=st;wr.scrollLeft=sl;
+}
+function sel(id,ix=0){aw=id;ci=ix;ban();rnd()}
+function ban(){
+  const sc=pz.ws.filter(w=>w.ok).length,tc=pz.ws.length;
+  if(aw===null){document.getElementById('tct').textContent=document.getElementById('bct').textContent='Bir soruya dokunun.';document.getElementById('tcm').textContent=`${sc} / ${tc}`;return}
+  const w=pz.ws[aw],tx=`${w.dir==='H'?'Soldan Sağa ➔':'Yukarıdan Aşağı ⬇'}: ${w.q}`;
+  document.getElementById('tct').textContent=document.getElementById('bct').textContent=tx;
+  document.getElementById('tcm').textContent=`${w.w.length} Harf • ${sc}/${tc}`;
+  document.getElementById('bcm').textContent=w.ok?'✅ Çözüldü':`${w.w.length} Harf`;
+}
+function inp(ch){
+  if(aw===null)return;const w=pz.ws[aw];if(w.ok)return;
+  if(ch==='BS'){if(w.ul[ci])w.ul[ci]='';else if(ci>0){ci--;w.ul[ci]=''}}
+  else{w.ul[ci]=ch;if(ci<w.w.length-1)ci++}
+  chk(w);ban();rnd();
+}
+function chk(w){
+  if(w.ul.join('')===w.w){
+    w.ok=true;
+    if(pz.ws.every(x=>x.ok)){clearInterval(tmr);document.getElementById('wst').textContent=`Bölüm #${lvl} (${pz.ws.length} soru) ${fmt(sec)} sürede bitti!`;document.getElementById('win').style.display='flex'}
+  }
+}
+function hL(){if(aw===null)return;const w=pz.ws[aw];w.ul[ci]=w.w[ci];if(ci<w.w.length-1)ci++;chk(w);ban();rnd()}
+function hW(){if(aw===null)return;const w=pz.ws[aw];w.ul=w.w.split('');chk(w);ban();rnd()}
+function zm(d){sz=d===0?64:Math.max(40,Math.min(96,sz+d));document.documentElement.style.setProperty('--sz',sz+'px')}
+function fmt(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function init(){
+  document.getElementById('win').style.display='none';document.getElementById('lvl').textContent=`#${lvl}`;
+  pz=gen(document.getElementById('diff').value);aw=pz.ws.length?0:null;ci=0;
+  clearInterval(tmr);sec=0;document.getElementById('tm').textContent='00:00';
+  tmr=setInterval(()=>{sec++;document.getElementById('tm').textContent=fmt(sec)},1000);
+  ban();rnd();
+}
+function nxt(){lvl++;init()}
+[['E','R','T','Y','U','I','O','P','Ğ','Ü'],['A','S','D','F','G','H','J','K','L','Ş','İ'],['Z','C','V','B','N','M','Ö','Ç','⌫']].forEach(r=>{
+  const d=document.createElement('div');d.className='kr';
+  r.forEach(k=>{const b=document.createElement('button');b.type='button';b.className=k==='⌫'?'k w':'k';b.textContent=k;b.onclick=e=>{e.preventDefault();inp(k==='⌫'?'BS':k)};d.appendChild(b)});
+  document.getElementById('kb').appendChild(d);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Backspace'){e.preventDefault();inp('BS')}
+  else if(e.key.length===1&&/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(e.key)){e.preventDefault();inp(e.key.toLocaleUpperCase('tr-TR'))}
+});
+document.getElementById('diff').addEventListener('change',()=>{lvl=1;init()});
+init();
+</script>
+</body>
+</html>
+
